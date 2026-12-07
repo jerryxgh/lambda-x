@@ -26,7 +26,7 @@
 (require 'lambda-evil)
 
 (defface lambda-treemacs-current-line
-  '((((type tty)) :inherit hl-line)
+  '((((type tty)) :inherit hl-line :extend t)
     (t :inherit (treemacs-hl-line-face hl-line)))
   "Face for the current line tracked by Treemacs."
   :group 'treemacs)
@@ -39,7 +39,8 @@
               truncate-partial-width-windows t)
   ;; Use a separate face for the local overlay updated by file following.
   (hl-line-mode -1)
-  (setq-local hl-line-face 'lambda-treemacs-current-line)
+  (setq-local hl-line-face 'lambda-treemacs-current-line
+              hl-line-sticky-flag t)
   (hl-line-mode 1))
 
 (use-package treemacs
