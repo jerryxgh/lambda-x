@@ -25,9 +25,10 @@
 (require 'lambda-core)
 (require 'lambda-evil)
 
-(defface lambda-treemacs-terminal-current-line
-  '((((type tty)) :inverse-video t))
-  "Highlight the current line where graphical fringe markers are unavailable."
+(defface lambda-treemacs-current-line
+  '((((type tty)) :inherit treemacs-hl-line-face :inverse-video t)
+    (t :inherit (treemacs-hl-line-face hl-line)))
+  "Face for the current line tracked by Treemacs."
   :group 'treemacs)
 
 (defun lambda-treemacs-configure-buffer ()
@@ -36,7 +37,11 @@
     (visual-line-mode -1))
   (setq-local truncate-lines t
               truncate-partial-width-windows t)
-  (face-remap-add-relative 'hl-line 'lambda-treemacs-terminal-current-line))
+  ;; Give Treemacs' local overlay its own face so the global overlay cannot
+  ;; leave an inverted line behind when file following moves the selection.
+  (hl-line-mode -1)
+  (setq-local hl-line-face 'lambda-treemacs-current-line)
+  (hl-line-mode 1))
 
 (use-package treemacs
   :ensure t
