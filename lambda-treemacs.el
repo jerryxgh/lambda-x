@@ -37,6 +37,10 @@
     (visual-line-mode -1))
   (setq-local truncate-lines t
               truncate-partial-width-windows t)
+
+  ;; Zenburn gives the Treemacs background and hl-line the same color.
+  (face-remap-remove-relative '(default . treemacs-window-background-face))
+
   ;; Use a separate face for the local overlay updated by file following.
   (hl-line-mode -1)
   (setq-local hl-line-face 'lambda-treemacs-current-line
