@@ -26,7 +26,7 @@
 (require 'lambda-evil)
 
 (defface lambda-treemacs-current-line
-  '((((type tty)) :inherit treemacs-hl-line-face :inverse-video t)
+  '((((type tty)) :inherit hl-line)
     (t :inherit (treemacs-hl-line-face hl-line)))
   "Face for the current line tracked by Treemacs."
   :group 'treemacs)
@@ -37,8 +37,7 @@
     (visual-line-mode -1))
   (setq-local truncate-lines t
               truncate-partial-width-windows t)
-  ;; Give Treemacs' local overlay its own face so the global overlay cannot
-  ;; leave an inverted line behind when file following moves the selection.
+  ;; Use a separate face for the local overlay updated by file following.
   (hl-line-mode -1)
   (setq-local hl-line-face 'lambda-treemacs-current-line)
   (hl-line-mode 1))
