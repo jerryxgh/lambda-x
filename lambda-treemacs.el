@@ -42,7 +42,7 @@
   :config
   (progn
     ;; Keep only intentional overrides; use the built-in icon theme on all frames.
-    (setq treemacs-width 30
+    (setq treemacs-width 50
           treemacs-read-string-input 'from-minibuffer
           treemacs-is-never-other-window nil
           treemacs-no-delete-other-windows t
