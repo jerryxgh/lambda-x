@@ -50,6 +50,9 @@
   :custom
   (persp-keymap-prefix (kbd "C-;"))
   (persp-save-dir (expand-file-name "persp-confs" lambda-auto-save-dir))
+  ;; Save editor splits separately from side windows such as Treemacs.
+  (persp-get-window-for-state-get-put-function #'window-main-window)
+  (persp-toggle-side-windows-around-window-state-get-put '(put nil))
   (persp-autokill-buffer-on-remove 'kill-weak)
   (persp-kill-foreign-buffer-action 'kill)
   :config
