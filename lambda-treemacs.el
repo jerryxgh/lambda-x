@@ -25,8 +25,16 @@
 (require 'lambda-core)
 (require 'lambda-evil)
 
+(defun lambda-treemacs-truncate-lines ()
+  "Keep each Treemacs entry on one screen line."
+  (when visual-line-mode
+    (visual-line-mode -1))
+  (setq-local truncate-lines t
+              truncate-partial-width-windows t))
+
 (use-package treemacs
   :ensure t
+  :hook (treemacs-mode . lambda-treemacs-truncate-lines)
   ;; :defer t
   :init
   (with-eval-after-load 'winum
@@ -93,8 +101,15 @@
   ;; :after (treemacs projectile)
   :ensure t)
 
-;; Dired stays text-only: subtree expansion must not insert duplicate icons.
-;; Treemacs itself selects GUI/TTY icons from its built-in theme.
+(when (display-graphic-p)
+  (use-package treemacs-all-the-icons
+    :ensure t
+    :config
+    (treemacs-load-theme "all-the-icons")))
+
+(use-package treemacs-icons-dired
+  :ensure t
+  :hook (dired-mode . treemacs-icons-dired-enable-once))
 
 (use-package treemacs-magit
   ;; :after (treemacs magit)
