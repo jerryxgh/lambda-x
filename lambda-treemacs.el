@@ -25,16 +25,22 @@
 (require 'lambda-core)
 (require 'lambda-evil)
 
-(defun lambda-treemacs-truncate-lines ()
-  "Keep each Treemacs entry on one screen line."
+(defface lambda-treemacs-terminal-current-line
+  '((((type tty)) :inverse-video t))
+  "Highlight the current line where graphical fringe markers are unavailable."
+  :group 'treemacs)
+
+(defun lambda-treemacs-configure-buffer ()
+  "Keep entries on one screen line and highlight the selection on terminals."
   (when visual-line-mode
     (visual-line-mode -1))
   (setq-local truncate-lines t
-              truncate-partial-width-windows t))
+              truncate-partial-width-windows t)
+  (face-remap-add-relative 'hl-line 'lambda-treemacs-terminal-current-line))
 
 (use-package treemacs
   :ensure t
-  :hook (treemacs-mode . lambda-treemacs-truncate-lines)
+  :hook (treemacs-mode . lambda-treemacs-configure-buffer)
   ;; :defer t
   :init
   (with-eval-after-load 'winum
