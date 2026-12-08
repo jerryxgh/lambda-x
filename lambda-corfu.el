@@ -7,6 +7,13 @@
 
 (require 'lambda-core)
 
+(defun lambda-corfu-candidate-spacing (buffer)
+  "Set graphical candidate row spacing and return BUFFER."
+  (when (and (display-graphic-p) (equal (buffer-name buffer) " *corfu*"))
+    (with-current-buffer buffer
+      (setq-local line-spacing 5)))
+  buffer)
+
 (use-package corfu
   :ensure t
   :custom
@@ -14,6 +21,8 @@
   (corfu-auto t)
   (corfu-auto-prefix 2)
   :config
+  ;; Corfu copies source spacing on every redraw, then measures the popup.
+  (advice-add 'corfu--make-buffer :filter-return #'lambda-corfu-candidate-spacing)
   (corfu-history-mode 1)
   (global-corfu-mode 1))
 
@@ -54,12 +63,12 @@
          (eshell-mode . lambda-cape-setup)
          (eglot-managed-mode . lambda-cape-setup)))
 
-;; Text labels also render in TTY frames and do not require SVG support.
+;; Kind-icon falls back to text labels in terminal frames.
 (use-package kind-icon
   :ensure t
   :after corfu
   :custom
-  (kind-icon-use-icons nil)
+  (kind-icon-use-icons (image-type-available-p 'svg))
   (kind-icon-blend-background t)
   (kind-icon-default-face 'corfu-default)
   :config

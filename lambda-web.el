@@ -1,8 +1,7 @@
 ;;; lambda-web.el --- Web -*- lexical-binding: t -*-
 
 ;;; Commentary:
-;; To use eglot, install git@code.byted.org:ecom/ecam-ai-assistant.git
-;; npm install -g typescript-language-server typescript
+;; Eglot prefers the nearest workspace TypeScript installation.
 
 ;;; Code:
 
@@ -68,6 +67,26 @@
 
 (use-package typescript-mode
   :ensure t)
+
+(defun lambda-typescript-eglot-command (&rest _)
+  "Use workspace TypeScript, falling back to tsc on the executable path."
+  (if-let* ((root (locate-dominating-file default-directory
+                                          "node_modules/typescript/package.json")))
+      (let ((tsserver (expand-file-name "node_modules/typescript/lib/tsserver.js" root))
+            (tsc (expand-file-name "node_modules/typescript/bin/tsc" root)))
+        ;; Older TypeScript releases expose tsserver through an LSP adapter.
+        (if (file-exists-p tsserver)
+            (list "typescript-language-server" "--stdio"
+                  :initializationOptions (list :tsserver (list :path (file-local-name tsserver))))
+          (list (file-local-name tsc) "--lsp" "--stdio")))
+    '("tsc" "--lsp" "--stdio")))
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(((typescript-mode :language-id "typescript")
+                  (typescript-ts-mode :language-id "typescript")
+                  (tsx-ts-mode :language-id "typescriptreact"))
+                 . lambda-typescript-eglot-command)))
 
 (defun lambda-typescript-select-mode ()
   "Use Tree-sitter for TypeScript when its grammar is ready."
