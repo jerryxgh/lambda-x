@@ -48,7 +48,7 @@
   :ensure t
   :diminish persp-mode
   :custom
-  (persp-keymap-prefix (kbd "C-;"))
+  (persp-keymap-prefix "C-;")
   (persp-save-dir (expand-file-name "persp-confs" lambda-auto-save-dir))
   ;; Save editor splits separately from side windows such as Treemacs.
   (persp-get-window-for-state-get-put-function #'window-main-window)
