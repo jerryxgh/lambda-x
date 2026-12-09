@@ -137,13 +137,13 @@ Use the Linux examples below as a baseline and selectively migrate preferences.
 
 | Repository reference | Linux destination | Required adaptation |
 | --- | --- | --- |
-| [`_profile`](_profile) | `~/.profile` | Remove `/Users/...`, Homebrew paths, duplicate GOPATH, and unguarded initializers |
-| [`_zshrc`](_zshrc) | `~/.zshrc` | Install its plugins; move `.profile` loading to `.zprofile`; load fzf once |
+| [`_profile`](_profile) | `~/.profile` | Review the default GOPATH and optional Homebrew setup |
+| [`_zshrc`](_zshrc) | `~/.zshrc` | Review the Oh My Zsh path and use one initializer per tool |
 | [`_tmux.conf`](_tmux.conf) | `~/.tmux.conf` | Install TPM; check tmux version and terminal capabilities |
 | [`kitty.conf`](kitty.conf) | `~/.config/kitty/kitty.conf` | Replace Menlo and macOS shortcuts; deploy the referenced session file |
 | [`alacritty.session`](alacritty.session) | `~/.config/kitty/alacritty.session` | This is a **Kitty session file**, despite its name |
 | [`alacritty.toml`](alacritty.toml) | `~/.config/alacritty/alacritty.toml` | Replace Menlo/macOS bindings; check supported options/actions |
-| [`_bashrc`](_bashrc) | `~/.bashrc` | Keep Bash-only prompts/hooks out of zsh and `.profile` |
+| [`_bashrc`](_bashrc) | `~/.bashrc` | Review the optional Go version manager and user bin directory |
 | [`wezterm.lua`](wezterm.lua) | `~/.config/wezterm/wezterm.lua` | Optional alternative; replace Menlo/PingFang and CMD bindings |
 | [`config.ghostty`](config.ghostty) | `~/.config/ghostty/config` | Optional alternative; check installed-version syntax and Linux shortcuts |
 | [`ubuntu.Xresources`](ubuntu.Xresources) | `~/.Xresources` | Historical X11 Emacs settings, including Emacs24 entries |
@@ -338,8 +338,8 @@ files instead. Choose one initialization method supported by your version.
 | zoxide directory jump | `z directory-fragment` after visiting directories |
 | zoxide interactive jump | `zi directory-fragment`, using fzf |
 
-The reference `_zshrc` also enables `zsh-autocomplete`. It is optional and
-changes completion widgets and key bindings. Start with the baseline above;
+`zsh-autocomplete` is an optional plugin that changes completion widgets and
+key bindings. Start with the baseline above;
 if needed, install it from `https://github.com/marlonrichert/zsh-autocomplete`
 into `$ZSH/custom/plugins/zsh-autocomplete`, then follow its current upstream
 integration instructions. Verify interactions with fzf/autosuggestions rather

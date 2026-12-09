@@ -1,8 +1,11 @@
+# Load shared environment settings before initializing plugins.
+[[ ! -r "$HOME/.profile" ]] || . "$HOME/.profile"
+
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
 # Path to your Oh My Zsh installation.
-export ZSH="$HOME/repository/public/oh-my-zsh"
+export ZSH="${ZSH:-$HOME/repository/public/oh-my-zsh}"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time Oh My Zsh is loaded, in which case,
@@ -70,9 +73,23 @@ ZSH_THEME="robbyrussell"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git z fast-syntax-highlighting zsh-autosuggestions zsh-autocomplete)
+plugins=(git)
 
-source $ZSH/oh-my-zsh.sh
+# Include generated completions before Oh My Zsh initializes completion.
+zsh_custom="${ZSH_CUSTOM:-$ZSH/custom}"
+if [[ -d "$zsh_custom/completions" ]]; then
+  fpath=("$zsh_custom/completions" $fpath)
+elif [[ -d "$HOME/.oh-my-zsh/custom/completions" ]]; then
+  fpath=("$HOME/.oh-my-zsh/custom/completions" $fpath)
+fi
+unset zsh_custom
+
+if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+else
+  autoload -Uz compinit
+  compinit
+fi
 
 # User configuration
 
@@ -103,13 +120,18 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-### added by guanghui.xgh
-source ~/.profile
-### added by guanghui.xgh ends
-
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
-# Added by coco installer
-export PATH="/home/guanghui.xgh/.local/bin:$PATH"
-
-[ -s "${HOME}/.g/env" ] && \. "${HOME}/.g/env"  # g shell setup
+# Initialize tools only in interactive zsh sessions.
+if (( $+commands[conda] )); then
+  eval "$(conda shell.zsh hook)"
+elif [[ -n ${HOMEBREW_PREFIX:-} && -x "$HOMEBREW_PREFIX/Caskroom/miniconda/base/bin/conda" ]]; then
+  eval "$("$HOMEBREW_PREFIX/Caskroom/miniconda/base/bin/conda" shell.zsh hook)"
+fi
+if (( $+commands[fnm] )); then
+  eval "$(fnm env --use-on-cd --shell zsh)"
+fi
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+fi
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi

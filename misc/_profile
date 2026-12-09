@@ -1,45 +1,27 @@
-### added by xgh
-export LC_ALL="zh_CN.UTF-8"
-export PATH="/Users/hudandan/local/bin:$PATH"
+# Shared environment for login shells and interactive zsh.
+export LANG="${LANG:-zh_CN.UTF-8}"
 
-## 让emacs tty展示正确的颜色
-export COLORTERM=truecolor
-## 上面的truecolor效果比下面的256color更好
-# export TERM=xterm-256color
+# Initialize Homebrew when it is not already available.
+if ! command -v brew >/dev/null 2>&1; then
+    if [ "$(uname -m)" = arm64 ] && [ -x /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [ -x /usr/local/bin/brew ]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+    fi
+fi
 
-## for ls color
-export CLICOLOR=1
-export lscolors=exfxcxdxbxexexabagacad
+export GOPATH="${GOPATH:-$HOME/repository/private/go_path}"
+[ ! -s "$HOME/.g/env" ] || . "$HOME/.g/env"
 
-## jenv
-eval "$(jenv init -)"
+# Add each directory once, even if this file is sourced again.
+for profile_bin in "$HOME/local/bin" "$HOME/.local/bin" "$GOPATH/bin"; do
+    case ":${PATH-}:" in
+        *":$profile_bin:"*) ;;
+        *) PATH="$profile_bin${PATH:+:$PATH}" ;;
+    esac
+done
+unset profile_bin
+export PATH
 
-## maven
-export PATH="/Users/hudandan/local/apache-maven-3.6.0/bin:$PATH"
-
-## homebrew
-export PATH="/usr/local/sbin:$PATH"
-
-## for go
-export GOPATH=$HOME/repository/go_repository
-export PATH="$HOME/repository/go_repository/bin:$PATH"
-
-## z init
-. /usr/local/etc/profile.d/z.sh
-
-## GOPATH
-export GOPATH=~/repository/private/go_path
-
-## GOPATH bin
-export PATH=$PATH:$GOPATH/bin:~/local/bin
-
-## gvm
-[[ -s "/Users/bytedance/.gvm/scripts/gvm" ]] && source "/Users/bytedance/.gvm/scripts/gvm"
-
-## devbox
-alias devbox="ssh guanghui.xgh@10.37.41.252"
-
-## fzf
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
-### added by xgh ends here
+# Keep machine-specific paths, registries, and aliases in an untracked file.
+[ ! -r "$HOME/.profile.local" ] || . "$HOME/.profile.local"
