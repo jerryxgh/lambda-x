@@ -620,6 +620,23 @@ The optional position argument is intentionally ignored.")
 ;; .zsh file is shell script too
 (add-to-list 'auto-mode-alist '("\\.zsh\\'" . shell-script-mode))
 
+;; term configs ----------------------------------------------------------------
+(defun lambda-term-kill-buffer-on-exit (process _event)
+  "Kill the terminal buffer when PROCESS exits normally."
+  (let ((buffer (process-buffer process)))
+    (when (and (eq (process-status process) 'exit)
+               (buffer-live-p buffer))
+      (kill-buffer buffer))))
+
+(defun lambda-term-install-exit-handler ()
+  "Close the terminal buffer after the default sentinel handles exit."
+  (when-let* ((process (get-buffer-process (current-buffer))))
+    (add-function :after (process-sentinel process)
+                  #'lambda-term-kill-buffer-on-exit)))
+
+(with-eval-after-load 'term
+  (add-hook 'term-exec-hook #'lambda-term-install-exit-handler))
+
 ;; eshell configs --------------------------------------------------------------
 (require 'eshell)
 (setq eshell-directory-name (expand-file-name
