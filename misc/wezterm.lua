@@ -2,7 +2,7 @@ local wezterm = require 'wezterm'
 local act = wezterm.action
 local config = wezterm.config_builder()
 
-config.font = wezterm.font_with_fallback { 'Menlo', 'PingFang SC' }
+config.font = wezterm.font_with_fallback { 'Menlo', 'Zapf Dingbats', 'PingFang SC' }
 config.font_size = 14
 config.cell_width = 16 / 17
 -- A ratio in WezTerm; approximate Alacritty's extra 9 Retina pixels.

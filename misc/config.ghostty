@@ -53,10 +53,11 @@
 
 # Appearance and terminal behavior
 font-family = Menlo
+font-codepoint-map = U+278A-U+2793=Zapf Dingbats
 font-size = 14
 adjust-cell-height = 9
 adjust-cell-width = -1
-adjust-font-baseline = -3
+adjust-font-baseline = -1
 font-thicken = true
 font-thicken-strength = 128
 background = #181818

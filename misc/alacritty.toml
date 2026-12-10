@@ -92,7 +92,7 @@ multiplier = 3  # Default: 3
 [font]
 
 # Normal font style
-normal = { family = "menlo", style = "Regular" }  # Default for Linux/BSD: "monospace", Regular
+normal = { family = "Menlo Small Circles", style = "Regular" }  # Default for Linux/BSD: "monospace", Regular
 
 # Bold font style
 bold = { style = "Bold" }  # Inherits family from normal, Default style: Bold
@@ -110,7 +110,7 @@ size = 14  # Default: 11.25
 offset = { x = 0, y = 9 }  # Default: x = 0, y = 0
 
 # Glyph offset determines the locations of the glyphs within their cells
-glyph_offset = { x = 0, y = 0 }  # Default: x = 0, y = 0
+glyph_offset = { x = 0, y = 5 }  # Default: x = 0, y = 0
 
 # Use built-in font for box drawing characters
 builtin_box_drawing = true  # Default: true
