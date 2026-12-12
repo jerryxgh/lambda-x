@@ -414,6 +414,7 @@ The optional position argument is intentionally ignored.")
   (projectile-cache-file (expand-file-name
                           "projectile.cache"
                           lambda-auto-save-dir))
+  (projectile-ignored-projects  '("~/"))
   (projectile-known-projects-file (expand-file-name
                                    "projectile-bookmarks.eld"
                                    lambda-auto-save-dir))
