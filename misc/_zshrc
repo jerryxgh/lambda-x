@@ -1,5 +1,8 @@
-# Load shared environment settings before initializing plugins.
-[[ ! -r "$HOME/.profile" ]] || . "$HOME/.profile"
+# Login shells already loaded the shared environment in ~/.zprofile.
+if [[ ! -o login || ! -r "${ZDOTDIR:-$HOME}/.zprofile" ]]; then
+  typeset -U path
+  [[ ! -r "$HOME/.profile" ]] || source "$HOME/.profile"
+fi
 
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
@@ -121,10 +124,18 @@ fi
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
 # Initialize tools only in interactive zsh sessions.
+# Load the shell integration on demand without activating base at startup.
 if (( $+commands[conda] )); then
-  eval "$(conda shell.zsh hook)"
-elif [[ -n ${HOMEBREW_PREFIX:-} && -x "$HOMEBREW_PREFIX/Caskroom/miniconda/base/bin/conda" ]]; then
-  eval "$("$HOMEBREW_PREFIX/Caskroom/miniconda/base/bin/conda" shell.zsh hook)"
+  conda() {
+    local setup="${commands[conda]:A:h:h}/etc/profile.d/conda.sh"
+    if [[ ! -r $setup ]]; then
+      command conda "$@"
+      return
+    fi
+    unfunction conda
+    source "$setup" || return
+    conda "$@"
+  }
 fi
 if (( $+commands[fnm] )); then
   eval "$(fnm env --use-on-cd --shell zsh)"

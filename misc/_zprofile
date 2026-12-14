@@ -1,0 +1,3 @@
+# Share login environment settings with non-interactive Zsh clients.
+typeset -U path
+[[ ! -r "$HOME/.profile" ]] || source "$HOME/.profile"

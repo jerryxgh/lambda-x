@@ -23,5 +23,15 @@ done
 unset profile_bin
 export PATH
 
+# Provide Node to login shells without running interactive fnm hooks.
+profile_node="${FNM_MULTISHELL_PATH:-${FNM_DIR:-$HOME/.local/share/fnm}/aliases/default}/bin"
+if [ -x "$profile_node/node" ]; then
+    case ":$PATH:" in
+        *":$profile_node:"*) ;;
+        *) PATH="$profile_node:$PATH" ;;
+    esac
+fi
+unset profile_node
+
 # Keep machine-specific paths, registries, and aliases in an untracked file.
 [ ! -r "$HOME/.profile.local" ] || . "$HOME/.profile.local"

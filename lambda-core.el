@@ -28,6 +28,12 @@
     (use-package exec-path-from-shell
       :ensure t
       :config
+      ;; Zsh reads ~/.zprofile without loading interactive plugins in ~/.zshrc.
+      (when (equal (file-name-nondirectory
+                    (or exec-path-from-shell-shell-name shell-file-name
+                        (getenv "SHELL") ""))
+                   "zsh")
+        (setq exec-path-from-shell-arguments '("-l")))
       (dolist (name '("GOPATH" "GOBIN"))
         (add-to-list 'exec-path-from-shell-variables name))
       (exec-path-from-shell-initialize)))

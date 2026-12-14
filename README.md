@@ -45,7 +45,10 @@ GUI, terminal and daemon sessions
 Fonts are configured per GUI frame, including new emacsclient frames. Set
 `LAMBDA_EMACS_FONT` to override the default font. Terminal fonts belong to the
 terminal emulator. macOS imports PATH, GOPATH and GOBIN from the login shell once,
-including daemon startup. Batch jobs inherit the calling environment and
+including daemon startup. Zsh runs as a non-interactive login shell. Put
+environment exports in `~/.zprofile` or source a shared `~/.profile` there.
+Keep completion, prompts and interactive tool hooks in `~/.zshrc`.
+Batch jobs inherit the calling environment and
 skip session restoration and history saving. To check startup with installed
 dependencies, run `emacs -Q --batch -l ./lambda-init.el` from the repository root.
 

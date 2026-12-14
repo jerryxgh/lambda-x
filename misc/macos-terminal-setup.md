@@ -97,7 +97,7 @@ fi
 
 - [`_zshrc`](_zshrc) 使用 Oh My Zsh，路径是 `~/repository/public/oh-my-zsh`。可按官方说明安装，或用 `git clone https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh`，再在 `.zshrc` 中设置 `export ZSH="$HOME/.oh-my-zsh"`。主题和 `plugins=(git)` 放在 `source "$ZSH/oh-my-zsh.sh"` 前。先跑通这套最小配置，再按需启用外部插件。 [Oh My Zsh 安装说明](https://github.com/ohmyzsh/ohmyzsh#basic-installation)
 - 仓库模板默认启用 `git` 插件，并在 Oh My Zsh 初始化前加入已有的自定义补全目录。需要语法高亮、建议或自动补全时，先安装对应插件，再加到 `plugins`。 [Fast Syntax Highlighting](https://github.com/zdharma-continuum/fast-syntax-highlighting) · [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) · [zsh-autocomplete](https://github.com/marlonrichert/zsh-autocomplete)
-- 直接使用仓库模板时，`_zshrc` 会加载 `~/.profile`，并在检测到工具后初始化 Conda、fnm、fzf 和 zoxide。可把上面的最小配置作为参考，避免重复加入补全和工具初始化。
+- Install [`_zprofile`](_zprofile) as `~/.zprofile` alongside `~/.profile` and `~/.zshrc`. Login shells load the shared profile through `.zprofile`. Non-login interactive shells load it through `.zshrc`. Conda initializes on first use. Run `conda activate base` when needed.
 - [`_profile`](_profile) 提供 Homebrew、Go 和用户工具目录的公共环境。机器专用的 Go 代理、Java 或 Python 路径、SSH 别名可放在 `~/.profile.local`。npm registry 可以单独在用户或项目的 npm 配置里设置。
 - [`_bashrc`](_bashrc) 保留 Bash 下的 Go 版本管理器入口和 `~/.local/bin`。登录 Bash 仍按上表决定是否加载 `.profile` 和 `.bashrc`。
 

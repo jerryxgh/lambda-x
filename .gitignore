@@ -9,3 +9,6 @@ GTAGS
 lambda-custom.el
 
 flycheck_*.el
+
+# Private snapshots of local shell startup files
+/misc/local-shell/
