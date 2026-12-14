@@ -22,13 +22,35 @@ Both `go-mode` and `go-ts-mode` enable Eglot and format and organize imports
 on save when a language server is connected. The configured server executable,
 `trae-gopls` or `gopls`, must be available in Emacs's `exec-path`.
 
+Package management
+------------------
+
+Declare third-party packages with `use-package` in the module that owns them.
+`lambda-package.el` enables `use-package-always-ensure`, so missing packages
+are installed through package.el. Use `:ensure nil` for built-in or vendored
+libraries, and `:vc` for packages installed from source repositories.
+Use `:commands`, `:mode`, or `:hook` to defer loading until first use.
+
+- `M-x lambda-package-list-packages` shows package.el selections, including VC packages.
+- `M-x lambda-package-list-auto-packages` shows active dependencies of those selections.
+- `M-x lambda-package-list-unused-packages` shows active packages outside that tree.
+
+These reports use package.el metadata. A package already installed when a
+`use-package` declaration is added may be absent from the selection list.
+Check the configuration before removing any reported package.
+
 GUI, terminal and daemon sessions
 --------------------------------
 
 Fonts are configured per GUI frame, including new emacsclient frames. Set
 `LAMBDA_EMACS_FONT` to override the default font. Terminal fonts belong to the
 terminal emulator. macOS imports PATH, GOPATH and GOBIN from the login shell once,
-including daemon startup.
+including daemon startup. Batch jobs inherit the calling environment and
+skip session restoration and history saving. To check startup with installed
+dependencies, run `emacs -Q --batch -l ./lambda-init.el` from the repository root.
+
+Vendored libraries live in `packages/non-elpa`. Register new subdirectories
+containing Lisp libraries in the explicit load path list in `lambda-core.el`.
 
 Emacs 31 uses native terminal child frames for Corfu. Emacs 30 installs the
 maintained `corfu-terminal` package and its dependencies through package.el.

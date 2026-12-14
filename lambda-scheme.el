@@ -6,9 +6,12 @@
 
 ;;; Code:
 
-(setq scheme-program-name "csi -:c")
+(require 'lambda-package)
 
-(lambda-package-ensure-install 'geiser)
+(use-package geiser
+  :defer t
+  :init
+  (setq scheme-program-name "csi -:c"))
 
 (provide 'lambda-scheme)
 

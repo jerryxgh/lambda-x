@@ -14,38 +14,8 @@
 
 (make-directory lambda-auto-save-dir t)
 
-(defun lambda-add-to-load-path-recursively
-    (directory &optional exclude-directories-list)
-  "Add DIRECTORY to `load-path' recursively, those has `get-load-suffixes' file.
-If a directory name is one of EXCLUDE-DIRECTORIES-LIST, then this directory and
- subdirectry will be excluded."
-  (unless (file-directory-p directory)
-    (setq directory (file-name-directory directory)))
-  (let (directory-stack (suffixes (get-load-suffixes)))
-    (if (file-exists-p directory)
-        (push directory directory-stack))
-    ;; use stack to traverse directory and subdirectory
-    (while directory-stack
-      (let* ((current-directory (pop directory-stack))
-             (file-list (directory-files current-directory t))
-             should-add-to-load-path)
-
-        (dolist (file file-list)
-          (let ((file-name (file-name-nondirectory file)))
-            (if (file-directory-p file)
-                ;; exclude . .. and exclude-directories-list
-                (if (and (not (equal file-name "."))
-                         (not (equal file-name ".."))
-                         (not (member file-name exclude-directories-list)))
-                    (push file directory-stack))
-              (if (and (not should-add-to-load-path)
-                       (member (file-name-extension file t) suffixes))
-                  (setq should-add-to-load-path t)))))
-        (if should-add-to-load-path
-            (add-to-list 'load-path current-directory))))))
-
-(lambda-add-to-load-path-recursively (expand-file-name "packages/non-elpa"
-                                                       lambda-package-direcotry))
+(dolist (directory '("packages/non-elpa" "packages/non-elpa/shell-window"))
+  (add-to-list 'load-path (expand-file-name directory lambda-package-direcotry)))
 
 (require 'lambda-widget)
 
@@ -53,17 +23,19 @@ If a directory name is one of EXCLUDE-DIRECTORIES-LIST, then this directory and
 (when (eq system-type 'darwin)
   (setq ns-command-modifier 'control
         ns-pop-up-frames nil)
-  (use-package exec-path-from-shell
-    :ensure t
-    :config
-    (dolist (name '("GOPATH" "GOBIN"))
-      (add-to-list 'exec-path-from-shell-variables name))
-    (exec-path-from-shell-initialize)
-    ;; Homebrew can install Emacs.app separately from its matching client.
-    ;; exec-directory still points into PREFIX/libexec/emacs/VERSION/ARCH.
-    (let ((bin (expand-file-name "../../../../bin" exec-directory)))
-      (when (file-executable-p (expand-file-name "emacsclient" bin))
-        (add-to-list 'exec-path bin)))))
+  ;; Batch jobs inherit their caller's environment.
+  (unless noninteractive
+    (use-package exec-path-from-shell
+      :ensure t
+      :config
+      (dolist (name '("GOPATH" "GOBIN"))
+        (add-to-list 'exec-path-from-shell-variables name))
+      (exec-path-from-shell-initialize)))
+  ;; Homebrew can install Emacs.app separately from its matching client.
+  ;; exec-directory still points into PREFIX/libexec/emacs/VERSION/ARCH.
+  (let ((bin (expand-file-name "../../../../bin" exec-directory)))
+    (when (file-executable-p (expand-file-name "emacsclient" bin))
+      (add-to-list 'exec-path bin))))
 
 ;; Emacs UI about settings =====================================================
 
@@ -173,8 +145,8 @@ If a directory name is one of EXCLUDE-DIRECTORIES-LIST, then this directory and
   (dolist (frame (frame-list))
     (lambda-configure-frame frame)))
 
-;; (lambda-package-ensure-install 'spacemacs-theme)
-;; (lambda-load-theme 'spacemacs-dark)
+;; (use-package spacemacs-theme
+;;   :config (lambda-load-theme 'spacemacs-dark))
 
 ;; (use-package solarized-theme
 ;;   :ensure
@@ -351,7 +323,6 @@ The optional position argument is intentionally ignored.")
 (set-default 'imenu-auto-rescan t)
 
 ;; flyspell
-(require 'flyspell)
 (if (eq system-type 'windows-nt)
     (add-to-list 'exec-path "C:/Program Files (x86)/Aspell/bin/"))
 (setq ispell-program-name "aspell"
@@ -463,35 +434,32 @@ The optional position argument is intentionally ignored.")
   (global-anzu-mode 1)
   (diminish 'anzu-mode))
 
-;; ediff - don't start another frame
-(require 'ediff)
-(setq ediff-window-setup-function 'ediff-setup-windows-plain)
-(defvar ediff-saved-window-configuration nil
-  "Window configuration before ediff.")
-(add-hook 'ediff-before-setup-hook
-          #'(lambda ()
-              (setq ediff-saved-window-configuration
-                    (current-window-configuration))))
-(add-hook 'ediff-quit-hook
-          #'(lambda ()
-              (set-window-configuration
-               ediff-saved-window-configuration))
-          'append)
-(add-hook 'ediff-suspend-hook
-          #'(lambda ()
-              (set-window-configuration
-               ediff-saved-window-configuration))
-          'append)
+(defvar lambda-ediff-window-configuration nil
+  "Window configuration before Ediff starts.")
+
+(defun lambda-ediff-save-windows ()
+  "Remember the window layout before Ediff changes it."
+  (setq lambda-ediff-window-configuration (current-window-configuration)))
+
+(defun lambda-ediff-restore-windows ()
+  "Restore the layout after Ediff has cleaned up its windows."
+  (when lambda-ediff-window-configuration
+    (set-window-configuration lambda-ediff-window-configuration)))
+
+;; Append to Ediff's default cleanup hooks after they have been initialized.
+(with-eval-after-load 'ediff
+  (setq ediff-window-setup-function 'ediff-setup-windows-plain)
+  (add-hook 'ediff-before-setup-hook #'lambda-ediff-save-windows)
+  (add-hook 'ediff-quit-hook #'lambda-ediff-restore-windows t)
+  (add-hook 'ediff-suspend-hook #'lambda-ediff-restore-windows t))
 
 ;; clean up obsolete buffers automatically
 (require 'midnight)
 (setq midnight-period 7200) ;; (eq (* 2 60 60) "2 hours")
 
 ;; saner regex syntax
-(require 're-builder)
 (setq reb-re-syntax 'string)
 
-(require 'compile)
 (setq compilation-ask-about-save nil  ; Just save before compiling
       ;; just kill old compile processes before starting the new one
       compilation-always-kill t
@@ -544,7 +512,6 @@ The optional position argument is intentionally ignored.")
 ;;(setq ibuffer-never-show-predicates (list "^ ?\\*.*\\*$"))
 
 ;;; time-stamp
-(require 'time-stamp)
 (setq time-stamp-active t
       time-stamp-warn-inactive t
       time-stamp-format "%:y-%02m-%02d %02H:%02M:%02S %U")
@@ -598,10 +565,9 @@ The optional position argument is intentionally ignored.")
   (temp-buffer-browse-mode 1))
 
 ;; shell configs ---------------------------------------------------------------
-(require 'shell)
-(require 'esh-mode)
 
-(define-key shell-mode-map (kbd "C-j") 'comint-send-input)
+(with-eval-after-load 'shell
+  (define-key shell-mode-map (kbd "C-j") #'comint-send-input))
 
 ;; close *compilation* buffer when compilation success
 ;; (add-hook 'compilation-start-hook 'kill-buffer-when-shell-command-exit)
@@ -639,16 +605,16 @@ The optional position argument is intentionally ignored.")
   (add-hook 'term-exec-hook #'lambda-term-install-exit-handler))
 
 ;; eshell configs --------------------------------------------------------------
-(require 'eshell)
 (setq eshell-directory-name (expand-file-name
                              "eshell"
                              lambda-auto-save-dir))
 ;; when input things in eshell, goto the end of the buffer automatically
 (setq eshell-scroll-to-bottom-on-input 'this)
-(add-hook 'eshell-mode-hook
-          #'(lambda ()
-              (eldoc-mode 1)
-              (define-key eshell-mode-map (kbd "C-j") 'eshell-send-input)))
+(defun lambda-eshell-setup ()
+  "Enable documentation and bind input submission in Eshell."
+  (eldoc-mode 1)
+  (local-set-key (kbd "C-j") #'eshell-send-input))
+(add-hook 'eshell-mode-hook #'lambda-eshell-setup)
 
 ;; Load saved Custom values from the explicit configuration path.
 (load custom-file t)
@@ -731,39 +697,34 @@ The optional position argument is intentionally ignored.")
 ;; key-bindings for myself, you can change this to yours -----------------------
 (global-set-key (kbd "C-x k") 'kill-current-buffer)
 
-;; YASnippet -------------------------------------------------------------------
-(lambda-package-ensure-install 'yasnippet)
-(lambda-package-ensure-install 'yasnippet-snippets)
-(require 'yasnippet)
-(add-to-list 'yas-snippet-dirs (expand-file-name "snippets" lambda-package-direcotry))
-;; delete dirs that not exist in yas-snippet-dirs
-(dolist (dir yas-snippet-dirs)
-  (if (stringp dir)
-      (unless (file-directory-p dir)
-        (setq yas-snippet-dirs (delete dir yas-snippet-dirs)))
-    ))
+(use-package yasnippet-snippets
+  :defer t)
 
-;; menu only show modes according to the major-mode of the current buffer
-(setq yas-use-menu 'abbreviate)
-(yas-global-mode 1)
-(diminish 'yas-minor-mode)
+(use-package yasnippet
+  :diminish yas-minor-mode
+  :config
+  (add-to-list 'yas-snippet-dirs
+               (expand-file-name "snippets" lambda-package-direcotry))
+  (setq yas-snippet-dirs
+        (seq-remove (lambda (dir)
+                      (and (stringp dir) (not (file-directory-p dir))))
+                    yas-snippet-dirs)
+        yas-use-menu 'abbreviate)
+  (yas-global-mode 1))
 
-;; diff-hl ---------------------------------------------------------------------
-(lambda-package-ensure-install 'diff-hl)
-(require 'diff-hl)
-(require 'diff-hl-dired)
-(require 'diff-hl-flydiff)
+(use-package diff-hl
+  :demand t
+  :hook ((dired-mode . diff-hl-dired-mode-unless-remote)
+         (magit-pre-refresh . diff-hl-magit-pre-refresh)
+         (magit-post-refresh . diff-hl-magit-post-refresh))
+  :config
+  (require 'diff-hl-dired)
+  (require 'diff-hl-flydiff)
+  (global-diff-hl-mode 1)
+  (diff-hl-flydiff-mode 1))
 
-(global-diff-hl-mode 1)
-(diff-hl-flydiff-mode 1)
-(add-hook 'dired-mode-hook 'diff-hl-dired-mode-unless-remote)
-
-(add-hook 'magit-pre-refresh-hook 'diff-hl-magit-pre-refresh)
-(add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh)
-
-;; highlights parentheses, brackets, and braces according to their depth--------
-(lambda-package-ensure-install 'rainbow-delimiters)
-(add-hook 'prog-mode-hook 'rainbow-delimiters-mode-enable)
+(use-package rainbow-delimiters
+  :hook (prog-mode . rainbow-delimiters-mode))
 
 ;; M-? do not prompt, just use current word
 (setq xref-prompt-for-identifier nil)
@@ -790,8 +751,10 @@ The optional position argument is intentionally ignored.")
     (let ((buffer-file-name buf-name))
       (set-auto-mode))))
 
-(lambda-package-ensure-install 'gxref)
-(add-to-list 'xref-backend-functions 'gxref-xref-backend)
+(use-package gxref
+  :commands gxref-xref-backend
+  :init
+  (add-to-list 'xref-backend-functions #'gxref-xref-backend))
 
 (use-package term/xterm
   :ensure nil ;; when use build-in package, add this to prenvent use-package load package from network

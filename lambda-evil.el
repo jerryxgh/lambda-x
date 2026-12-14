@@ -187,14 +187,12 @@
       (evil-visualstar/begin-search (region-beginning) (+ 1 (region-end)) nil)))
 
 
-;; expand-region ---------------------------------------------------------------
-(lambda-package-ensure-install 'expand-region)
-(require 'expand-region)
-(global-set-key (kbd "C-=") 'er/expand-region)
-(if (featurep 'evil-leader)
-    (progn
-      (setq expand-region-contract-fast-key "z")
-      (evil-leader/set-key "x" 'er/expand-region)))
+(use-package expand-region
+  :bind ("C-=" . er/expand-region)
+  :init
+  (with-eval-after-load 'evil-leader
+    (setq expand-region-contract-fast-key "z")
+    (evil-leader/set-key "x" #'er/expand-region)))
 
 ;; evil-surround ---------------------------------------------------------------
 ;; add surrounding

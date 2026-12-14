@@ -7,12 +7,13 @@
 (require 'lambda-core)
 (require 'lambda-cc)
 
-;;; groovy =====================================================================
-(lambda-package-ensure-install 'groovy-mode)
-(lambda-package-ensure-install 'groovy-imports)
-(with-eval-after-load 'groovy-mode
-  (require 'groovy-imports)
-  (define-key groovy-mode-map (kbd "M-I") 'groovy-imports-add-import))
+(use-package groovy-mode
+  :defer t)
+
+(use-package groovy-imports
+  :after groovy-mode
+  :bind (:map groovy-mode-map
+              ("M-I" . groovy-imports-add-import)))
 
 (provide 'lambda-groovy)
 

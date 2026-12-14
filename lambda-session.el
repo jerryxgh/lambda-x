@@ -16,7 +16,7 @@
   (savehist-autosave-interval 60)
   (savehist-file (expand-file-name "savehist" lambda-auto-save-dir))
   :init
-  (savehist-mode 1))
+  (unless noninteractive (savehist-mode 1)))
 
 ;; save recent files -----------------------------------------------------------
 ;; very useful
@@ -31,7 +31,7 @@
       recentf-auto-cleanup 'never)
 ;; ignore magit's commit message files
 (add-to-list 'recentf-exclude "COMMIT_EDITMSG\\'")
-(recentf-mode 1)
+(unless noninteractive (recentf-mode 1))
 
 ;; saveplace --- When you visit a file, point goes to the last place where
 ;; it was when you previously visited the same file.----------------------------
@@ -41,7 +41,7 @@
                        "savedplace"
                        lambda-auto-save-dir))
 ;; Activate it for all buffers.
-(save-place-mode 1)
+(unless noninteractive (save-place-mode 1))
 
 ;; persp-mode - replace elscreen -----------------------------------------------
 (use-package persp-mode
@@ -56,9 +56,10 @@
   (persp-autokill-buffer-on-remove 'kill-weak)
   (persp-kill-foreign-buffer-action 'kill)
   :config
-  (if after-init-time
-      (persp-mode 1)
-    (add-hook 'after-init-hook #'lambda-enable-persp)))
+  (unless noninteractive
+    (if after-init-time
+        (persp-mode 1)
+      (add-hook 'after-init-hook #'lambda-enable-persp))))
 
 (defun lambda-enable-persp ()
   "Enable perspective session restoration once startup has completed."

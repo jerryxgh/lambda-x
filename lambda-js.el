@@ -6,39 +6,30 @@
 
 (require 'lambda-core)
 
-;; rjsx-mode--------------------------------------------------------------------
-(lambda-package-ensure-install 'rjsx-mode)
-(add-to-list 'auto-mode-alist '("components\\/.*\\.js\\'" . rjsx-mode))
+(use-package rjsx-mode
+  :mode ("components/.*\\.js\\'" . rjsx-mode))
 
-;; add-node-modules-path--------------------------------------------------------
-;; suport eslint use project local eslint
-(lambda-package-ensure-install 'add-node-modules-path)
-(with-eval-after-load 'rjsx-mode
-  (add-hook 'rjsx-mode-hook (lambda ()
-                              (add-node-modules-path)
-                              (when (executable-find "tern")
-                                (tern-mode t)))))
+(use-package add-node-modules-path
+  :commands add-node-modules-path)
 
-;; tern: a stand-alone code-analysis engine for JavaScript ---------------------
-;; Here we use tern and auto-complete to complete JavaScript
-(lambda-package-ensure-install 'tern)
-(when-let* ((tern-executable (executable-find "tern")))
-  (setq tern-command (list tern-executable)))
+(defun lambda-js-setup-rjsx ()
+  "Look for Tern after adding project-local Node executables."
+  (add-node-modules-path)
+  (when (executable-find "tern")
+    (tern-mode 1)))
 
-;; (lambda-package-ensure-install 'tern-auto-complete)
-;; (eval-after-load 'tern
-;;   '(progn
-;; 	 (require 'tern-auto-complete)
-;; 	 (tern-ac-setup)
-;; 	 (diminish 'tern-mode)))
+(use-package tern
+  :commands tern-mode
+  :hook (rjsx-mode . lambda-js-setup-rjsx)
+  :init
+  (when-let* ((tern-executable (executable-find "tern")))
+    (setq tern-command (list tern-executable))))
 
-;; nodejs-repl -----------------------------------------------------------------
-(lambda-package-ensure-install 'nodejs-repl)
-(require 'nodejs-repl)
+(use-package nodejs-repl
+  :commands nodejs-repl)
 
-;; yarn-mode
-(lambda-package-ensure-install 'yarn-mode)
-(require 'yarn-mode)
+(use-package yarn-mode
+  :mode ("yarn\\.lock\\'" . yarn-mode))
 
 (provide 'lambda-js)
 

@@ -23,16 +23,11 @@
 ;;; Code:
 
 (require 'package)
+(require 'seq)
 
 (defconst lambda-package-direcotry (file-name-directory
                               (or load-file-name (buffer-file-name)))
   "Root directory of lambda-x.")
-
-(defvar lambda-package-installed-packages nil
-  "Pakcages installed through `lambda-package-ensure-install'.
-
-This value is set automaticly, DONT set by hand.")
-
 
 (add-to-list 'package-archives
             '("melpa" . "https://melpa.org/packages/"))
@@ -51,70 +46,70 @@ This value is set automaticly, DONT set by hand.")
 (unless package-activated-list
   (package-initialize))
 
-(defun lambda-package-ensure-install (package)
-  "This is like `package-install', but skip PACKAGE if it has been installed.
-
-The difference is that if PACKAGE is already installed(checked through
- `package-installed-p'), it will not be installed again."
-  (add-to-list 'lambda-package-installed-packages package)
-  (unless (or (member package package-activated-list)
-              (package-installed-p package))
-    (message "Installing %s" (symbol-name package))
-    (when (not package-archive-contents)
-      (package-refresh-contents))
-    (package-install package)))
-
-(defun lambda-package-list-packages ()
-  "Browse packages installed through function `lambda-package-ensure-install'."
-  (interactive)
-  (package-show-package-list lambda-package-installed-packages))
-
-(defun lambda-package-list-auto-packages ()
-  "Browse packages auto installed due to the dependence."
-  (interactive)
-  (package-show-package-list
-   (-filter #'(lambda (p)
-                (not (memq p lambda-package-installed-packages)))
-            package-activated-list)))
-
-(defun lambda-package-get-used-pkgs ()
-  "Get all packages manually installed.
-Including requirements and requirements of requirements.  Which means get all
-used packages, this is mainly for getting unused packages."
-  (delete-dups (-flatten
-                (-map 'lambda-package-get-pkg-with-reqs
-                      (append lambda-package-installed-packages
-                              package-selected-packages)))))
-
-(defun lambda-package-get-pkg-with-reqs (package)
-  "Get PACKAGE and requirements of PACKAGE and requirements of requirements."
-  (if (and package
-           (not (package-built-in-p package)))
-      (cons package (-flatten
-                     (-map #'(lambda (req)
-                               (lambda-package-get-pkg-with-reqs (car req)))
-                           (let ((pkg-desc
-                                  (or (if (package-desc-p package) package)
-                                      (cadr (assq package package-alist)))))
-                             (if pkg-desc
-                                 (package-desc-reqs pkg-desc))))))))
-
-(defun lambda-package-list-unused-packages ()
-  "Browse packages not used."
-  (interactive)
-  (package-show-package-list
-   (let ((used-packages (lambda-package-get-used-pkgs)))
-     (-filter #'(lambda (p)
-                  (not (memq p used-packages)))
-              package-activated-list))))
-
+(require 'use-package)
 (require 'use-package-ensure)
 (setq use-package-always-ensure t)
 
-(use-package compat
-  :ensure t)
+(defun lambda-package-selected ()
+  "Return package.el selections, including version-controlled packages."
+  (seq-union package-selected-packages
+             (mapcar #'car (bound-and-true-p package-vc-selected-packages))))
 
-(use-package dash
+(defun lambda-package-show-list (packages)
+  "Display PACKAGES without showing the entire archive for an empty list."
+  (if packages
+      (package-show-package-list packages)
+    (message "No matching packages")))
+
+(defun lambda-package-list-packages ()
+  "Browse packages explicitly selected in package.el."
+  (interactive)
+  (lambda-package-show-list (lambda-package-selected)))
+
+(defun lambda-package-list-auto-packages ()
+  "Browse active dependencies of selected packages."
+  (interactive)
+  (let ((selected (lambda-package-selected)))
+    (lambda-package-show-list
+     (seq-difference
+      (seq-intersection package-activated-list (lambda-package-dependencies selected))
+      selected))))
+
+(defun lambda-package-dependencies (packages)
+  "Return PACKAGES and their transitive dependencies, visiting each name once."
+  (let ((pending packages)
+        (seen (make-hash-table :test #'eq))
+        used)
+    (while pending
+      (let* ((item (pop pending))
+             (name (if (package-desc-p item) (package-desc-name item) item)))
+        (unless (or (null name) (gethash name seen))
+          (puthash name t seen)
+          ;; An installed package can override a built-in version.
+          (let ((desc (if (package-desc-p item) item
+                        (cadr (assq name package-alist)))))
+            (when (or desc (not (package-built-in-p name)))
+              (push name used))
+            (when desc
+              (dolist (req (package-desc-reqs desc))
+                (push (car req) pending)))))))
+    (nreverse used)))
+
+(defun lambda-package-get-used-pkgs ()
+  "Return explicitly selected packages and their dependencies."
+  (lambda-package-dependencies (lambda-package-selected)))
+
+(defun lambda-package-get-pkg-with-reqs (package)
+  "Return PACKAGE and its transitive dependencies."
+  (lambda-package-dependencies (list package)))
+
+(defun lambda-package-list-unused-packages ()
+  "Browse active packages outside the selected dependency tree."
+  (interactive)
+  (lambda-package-show-list
+   (seq-difference package-activated-list (lambda-package-get-used-pkgs))))
+
+(use-package compat
   :ensure t)
 
 (provide 'lambda-package)
