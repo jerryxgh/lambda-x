@@ -538,6 +538,8 @@ The optional position argument is intentionally ignored.")
   :ensure nil
   :custom
   (flymake-start-on-save-buffer t)
+  (flymake-indicator-type 'auto)
+  (flymake-margin-indicator-position 'right-margin)
   :config
   (remove-hook 'flymake-diagnostic-functions 'flymake-proc-legacy-flymake)
   (with-eval-after-load 'prog-mode
@@ -718,14 +720,46 @@ The optional position argument is intentionally ignored.")
         yas-use-menu 'abbreviate)
   (yas-global-mode 1))
 
+(defun lambda-diff-hl-window-margin (window)
+  "Reserve one column for Git in WINDOW when it has no left fringe."
+  (when (and (zerop (car (window-fringes window)))
+             (null (car (window-margins window))))
+    (set-window-margins window 1 (cdr (window-margins window)))))
+
+(defun lambda-diff-hl-setup-margins ()
+  "Handle both existing windows and new clients showing this buffer."
+  (if (not (or (bound-and-true-p diff-hl-mode)
+               (bound-and-true-p diff-hl-dired-mode)))
+      (remove-hook 'window-buffer-change-functions #'lambda-diff-hl-window-margin t)
+    (add-hook 'window-buffer-change-functions #'lambda-diff-hl-window-margin nil t)
+    (mapc #'lambda-diff-hl-window-margin (get-buffer-window-list nil nil t))))
+
+(defun lambda-diff-hl-highlight (overlay type shape)
+  "Display TYPE and SHAPE per window for a shared Git OVERLAY."
+  ;; The default fallback chooses a display when creating the overlay.
+  ;; Defer that choice until redisplay, as Flymake does in auto mode.
+  (let ((fringe (diff-hl-fringe-spec type shape 'left))
+        (margin (alist-get (cons type 'left) (diff-hl-margin-spec-cache)
+                           nil nil #'equal)))
+    (overlay-put overlay 'before-string
+                 (propertize " " 'display
+                             `((when (> (car (window-fringes)) 0)
+                                 . ,(car (get-text-property 0 'display fringe)))
+                               (when (zerop (car (window-fringes)))
+                                 . ,(get-text-property 0 'display margin)))))))
+
 (use-package diff-hl
   :demand t
   :hook ((dired-mode . diff-hl-dired-mode-unless-remote)
+         (diff-hl-mode . lambda-diff-hl-setup-margins)
+         (diff-hl-dired-mode . lambda-diff-hl-setup-margins)
          (magit-pre-refresh . diff-hl-magit-pre-refresh)
          (magit-post-refresh . diff-hl-magit-post-refresh))
   :config
   (require 'diff-hl-dired)
   (require 'diff-hl-flydiff)
+  (require 'diff-hl-margin)
+  (setq diff-hl-highlight-function #'lambda-diff-hl-highlight)
   (global-diff-hl-mode 1)
   (diff-hl-flydiff-mode 1))
 
