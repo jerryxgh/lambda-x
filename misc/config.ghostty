@@ -125,7 +125,6 @@ keybind = super+r=text:\x12
 keybind = super+s=text:\x13
 keybind = super+t=text:\x14
 keybind = super+u=text:\x15
-keybind = super+v=text:\x16
 keybind = super+w=text:\x17
 keybind = super+x=text:\x18
 keybind = super+y=text:\x19
@@ -145,3 +144,8 @@ keybind = super+arrow_left=text:\x1b\x1f\x54\x62\x1f
 keybind = super+shift+arrow_left=text:\x1b\x1f\x54\x63\x1f
 keybind = super+arrow_right=text:\x1b\x1f\x55\x42\x1f
 keybind = super+shift+arrow_right=text:\x1b\x1f\x55\x43\x1f
+
+# Cmd+V sends a private escape sequence matched by user-keys[86] in ~/.tmux.conf.
+# Only tmux knows whether the active pane runs local TRAE or an SSH client.
+# Outside tmux, use Cmd+Shift+V for Ghostty's native clipboard paste.
+keybind = super+v=text:\x1b[99;86~
